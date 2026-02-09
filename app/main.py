@@ -1,55 +1,49 @@
 import os
 import sys
+import ctypes
 
 # =========================================================================
-# --- FIX LỖI DLL KHI ĐÓNG GÓI (PHẢI ĐẶT TRÊN CÙNG TRƯỚC KHI IMPORT TORCH) ---
+# --- FIX LỖI DLL 1114 (STABLE LOAD) ---
 # =========================================================================
+os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
+os.environ["OMP_WAIT_POLICY"] = "PASSIVE"
+
 if getattr(sys, 'frozen', False):
-        # 1) Resolve base path
-    if hasattr(sys, '_MEIPASS'):
-        base_path = sys._MEIPASS
-    else:
-        base_path = os.path.dirname(sys.executable)
-
-    # 2) Resolve torch/lib first
-    torch_lib_path = os.path.join(base_path, "_internal", "torch", "lib")
-    if not os.path.exists(torch_lib_path):
-        torch_lib_path = os.path.join(base_path, "torch", "lib")
-
-    # 3) Prefer torch/lib in DLL search path
-    if os.path.exists(torch_lib_path):
+    import ctypes
+    base_path = sys._MEIPASS if hasattr(sys, '_MEIPASS') else os.path.dirname(sys.executable)
+    
+    # Chỉ định đích danh thư mục chứa DLL chuẩn của Torch
+    torch_lib = os.path.join(base_path, "_internal", "torch", "lib")
+    if not os.path.exists(torch_lib):
+        torch_lib = os.path.join(base_path, "torch", "lib")
+        
+    if os.path.exists(torch_lib):
+        # Ưu tiên tuyệt đối thư mục này
+        os.environ["PATH"] = torch_lib + os.pathsep + os.environ["PATH"]
         if hasattr(os, 'add_dll_directory'):
-            os.add_dll_directory(torch_lib_path)
-        os.environ['PATH'] = torch_lib_path + os.pathsep + os.environ.get('PATH', '')
+            try: os.add_dll_directory(torch_lib)
+            except: pass
+        
+        # Nạp "mồi" file OpenMP của chính Torch
+        iomp = os.path.join(torch_lib, "libiomp5md.dll")
+        if os.path.exists(iomp):
+            try: ctypes.WinDLL(iomp)
+            except: pass
 
-        # Remove duplicate libiomp5md.dll in base_path if exists
-        root_libiomp = os.path.join(base_path, "libiomp5md.dll")
-        torch_libiomp = os.path.join(torch_lib_path, "libiomp5md.dll")
-        if os.path.exists(root_libiomp) and os.path.exists(torch_libiomp):
-            try:
-                os.remove(root_libiomp)
-            except Exception:
-                pass
+# Import torch - Thêm delay cực nhỏ để Windows ổn định luồng
+try:
+    import torch
+    import torch.nn as nn
+    from torchvision import models, transforms
+except Exception as e:
+    if getattr(sys, 'frozen', False):
+        import ctypes
+        import traceback
+        msg = f"LỖI KHỞI ĐỘNG (DLL 1114):\n{str(e)}\n\n"
+        msg += "Mẹo: Hãy đảm bảo bạn đã cài 'Visual C++ Redistributable 2015-2022' trên máy."
+        ctypes.windll.user32.MessageBoxW(0, msg, "DermAI Notification", 0x10)
+    sys.exit(1)
 
-        # Preload torch's libiomp5md.dll
-        try:
-            import ctypes
-            if os.path.exists(torch_libiomp):
-                ctypes.CDLL(torch_libiomp)
-        except Exception:
-            pass
-
-    # 4) Add base_path last (for Qt, etc.)
-    if hasattr(os, 'add_dll_directory'):
-        try:
-            os.add_dll_directory(base_path)
-        except Exception:
-            pass
-
-# QUAN TRỌNG: Import torch trước cv2 và numpy để tránh xung đột DLL (Lỗi 1114)
-import torch
-import torch.nn as nn
-from torchvision import models, transforms
 import cv2
 import numpy as np
 from PIL import Image

@@ -1,0 +1,17 @@
+# Thư viện AI (Dùng bản CPU 2.2.0 ổn định để đóng gói)
+# Cài đặt bằng lệnh: pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.4.1
+torchvision==0.19.1
+
+# Thư viện xử lý ảnh và toán học
+numpy
+opencv-python-headless
+Pillow
+
+# Giao diện người dùng (GUI)
+PyQt6
+PyQt6-WebEngine
+
+# Hỗ trợ đóng gói và sửa lỗi DLL
+intel-openmp
+auto-py-to-exe

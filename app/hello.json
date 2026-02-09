@@ -1,0 +1,97 @@
+{
+ "version": "auto-py-to-exe-configuration_v1",
+ "pyinstallerOptions": [
+  {
+   "optionDest": "noconfirm",
+   "value": true
+  },
+  {
+   "optionDest": "filenames",
+   "value": "C:/Users/anhhu/Desktop/DermAI - PC App/app/main.py"
+  },
+  {
+   "optionDest": "onefile",
+   "value": false
+  },
+  {
+   "optionDest": "console",
+   "value": false
+  },
+  {
+   "optionDest": "icon_file",
+   "value": "C:/Users/anhhu/Downloads/icon-main.ico"
+  },
+  {
+   "optionDest": "clean_build",
+   "value": true
+  },
+  {
+   "optionDest": "strip",
+   "value": false
+  },
+  {
+   "optionDest": "noupx",
+   "value": false
+  },
+  {
+   "optionDest": "disable_windowed_traceback",
+   "value": false
+  },
+  {
+   "optionDest": "uac_admin",
+   "value": false
+  },
+  {
+   "optionDest": "uac_uiaccess",
+   "value": false
+  },
+  {
+   "optionDest": "argv_emulation",
+   "value": false
+  },
+  {
+   "optionDest": "bootloader_ignore_signals",
+   "value": false
+  },
+  {
+   "optionDest": "datas",
+   "value": "C:/Users/anhhu/Desktop/DermAI - PC App/app/best_convnext_weighted_new.pth;."
+  },
+  {
+   "optionDest": "datas",
+   "value": "C:/Users/anhhu/Desktop/DermAI - PC App/app/icon-main.png;."
+  },
+  {
+   "optionDest": "collect_all",
+   "value": "torch"
+  },
+  {
+   "optionDest": "collect_all",
+   "value": "torchvision"
+  },
+  {
+   "optionDest": "copy_metadata",
+   "value": "torch"
+  },
+  {
+   "optionDest": "copy_metadata",
+   "value": "torchvision"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "numpy"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "PIL"
+  },
+  {
+   "optionDest": "excludes",
+   "value": "matpliotlib"
+  }
+ ],
+ "nonPyinstallerOptions": {
+  "increaseRecursionLimit": true,
+  "manualArguments": ""
+ }
+}
